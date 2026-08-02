@@ -41,7 +41,7 @@ void playerShoot(Circle *player, Bullet *bullets){
     }
 }
 
-void updateBullets(Bullet *bullets, Enemy *enemy, int *score){
+void updateBullets(Bullet *bullets, Enemy *enemy, int *score, Particle *particles){
     for(int i = 0; i < MAX_BULLETS; i++){
         
 
@@ -54,6 +54,12 @@ void updateBullets(Bullet *bullets, Enemy *enemy, int *score){
             *score += 10;
             // Remove the bullet and enemy
             enemy->isActive = false;
+            for(int j = 0; j < 100; j++){
+                // Spawn particles at the enemy's position with random velocities and lifetimes
+                Vector2 randomVelocity = {((float)(rand() % 200) - 100) / 100.0f, ((float)(rand() % 200) - 100) / 100.0f};
+                float randomLifetime = (float)(rand() % 100) / 100.0f; // Random lifetime between 0 and 1 seconds
+                spawnParticle(particles, enemy->circle.position, randomVelocity, randomLifetime, enemy, GREEN); //same color as enemy
+            }
         }
         if(bullets[i].rect.x < 0 || bullets[i].rect.x > WIN_WIDTH || bullets[i].rect.y < 0 || bullets[i].rect.y > WIN_HEIGHT){
             bullets[i].isActive = false;
@@ -119,5 +125,38 @@ void updateEnemy(Enemy *enemy, Circle *player){
 
         enemy->circle.position.x += directionX * enemy->circle.speed;
         enemy->circle.position.y += directionY * enemy->circle.speed;
+    }
+}
+
+void initializeParticles(Particle *particles){
+    for(int i = 0; i < 100; i++){
+        particles[i].isActive = false;
+    }
+}
+
+void spawnParticle(Particle *particles, Vector2 position, Vector2 velocity, float lifetime, Enemy *enemy, Color color){
+    for(int i = 0; i < 100; i++){
+        if(particles[i].lifetime <= 0.0f){
+            particles[i].position = position;
+            particles[i].velocity = velocity;
+            particles[i].lifetime = lifetime;
+            particles[i].color = color;
+            particles[i].isActive = true;
+            break;
+        }
+    }
+}
+
+void updateParticles(Particle *particles){
+    for(int i = 0; i < 100; i++){
+        if(particles[i].isActive){
+            particles[i].position.x += particles[i].velocity.x;
+            particles[i].position.y += particles[i].velocity.y;
+            particles[i].lifetime -= GetFrameTime();
+            DrawCircleV(particles[i].position, 2, particles[i].color);
+            if(particles[i].lifetime <= 0.0f){
+                particles[i].isActive = false;
+            }
+        }
     }
 }
