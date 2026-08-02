@@ -15,7 +15,7 @@ void updateScore(int *score){
     }
 }
 
-void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet *bullets){
+void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet *bullets, Particle *particles){
     player->position.x = WIN_WIDTH/2;
     player->position.y = WIN_HEIGHT/2;
 
@@ -26,6 +26,9 @@ void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet 
     *gameOver = false;
     for(int i = 0; i < MAX_BULLETS; i++){
         bullets[i].isActive = false;
+    }
+    for(int i = 0; i < 100; i++){
+        particles[i].isActive = false;
     }
 }
 

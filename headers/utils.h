@@ -12,7 +12,7 @@ typedef void (*ButtonCallback)(void *);
 
 float getDistance(float x1, float y1, float x2, float y2);
 void updateScore(int *score);
-void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet *bullets);
+void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet *bullets, Particle *particles);
 Rectangle createButton(Vector2 position, Vector2 size, const char *text, Color color, Color textColor, int fontSize,
                       ButtonCallback callback, void *data);
 

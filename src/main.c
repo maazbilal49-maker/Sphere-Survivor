@@ -18,7 +18,8 @@ void resetGameCallback(void *data){
     int *score = ((int **)data)[2];
     bool *gameOver = ((bool **)data)[3];
     Bullet *bullets = ((Bullet **)data)[4];
-    resetGame(player, enemy, score, gameOver, bullets);
+    Particle *particles = ((Particle **)data)[5];
+    resetGame(player, enemy, score, gameOver, bullets, particles);
 }
 
 int main(void){
@@ -46,13 +47,16 @@ int main(void){
 
     bool gameOver = false;
     Bullet bullets[MAX_BULLETS] = {0};
+    Particle particles[100] = {0};
+    initializeParticles(particles);
 
     void *resetData[] = {
             &player,
             &enemy,
             &score,
             &gameOver,
-            &bullets
+            &bullets,
+            &particles
         };
 
     while(!WindowShouldClose()){
@@ -62,7 +66,7 @@ int main(void){
         }
 
         if(IsKeyPressed(KEY_R)){
-            resetGame(&player, &enemy, &score, &gameOver, bullets);
+            resetGame(&player, &enemy, &score, &gameOver, bullets, particles);
         }
 
         if(!gameOver){
@@ -78,7 +82,8 @@ int main(void){
             gameOver = true;
         }
 
-        updateBullets(bullets, &enemy, &score);
+        updateBullets(bullets, &enemy, &score, particles);
+        updateParticles(particles);
 
         if(!enemy.isActive && !gameOver){
             respawnEnemy(&enemy, &player);
@@ -92,6 +97,9 @@ int main(void){
             if(gameOver){
                 for(int i = 0; i < MAX_BULLETS; i++){
                     bullets[i] = (Bullet){{0}};
+                }
+                for(int i = 0; i < 100; i++){
+                    particles[i] = (Particle){{0}};
                 }
                 DrawText("Game Over!", WIN_WIDTH/2 - MeasureText("Game Over!", 40)/2, WIN_HEIGHT/2 - 20, 40, RED);
                 Rectangle resetButton = createButton((Vector2){WIN_HEIGHT/2 + 40, WIN_WIDTH/2 - 50}, (Vector2){100, 40}, 
