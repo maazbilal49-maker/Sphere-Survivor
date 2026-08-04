@@ -30,6 +30,9 @@ void beginGameCallback(void *data){
 int main(void){
     srand(time(NULL));
     InitWindow(WIN_WIDTH, WIN_HEIGHT, "Hello Raylib");
+
+    InitAudioDevice();
+    Sound gunshotSound = LoadSound("assets/gunshot.wav");
     SetTargetFPS(60);
 
     //make a circle
@@ -94,6 +97,7 @@ int main(void){
                 if(!gameOver){
                     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
                         playerShoot(&player, bullets);
+                        PlaySound(gunshotSound);
                     }
                     updatePlayer(&player);
                     updateEnemy(&enemy, &player);
@@ -116,13 +120,15 @@ int main(void){
                     particles[i] = (Particle){{0}};
                 }
                 DrawText("Game Over!", WIN_WIDTH/2 - MeasureText("Game Over!", 40)/2, WIN_HEIGHT/2 - 20, 40, RED);
-                Rectangle resetButton = createButton((Vector2){WIN_WIDTH/2 + 40, WIN_HEIGHT/2 - 50}, (Vector2){100, 40}, 
+                Rectangle resetButton = createButton((Vector2){WIN_HEIGHT/2 + 40, WIN_WIDTH/2 - 50}, (Vector2){100, 40}, 
                 "Restart", LIGHTGRAY, BLACK, 20, resetGameCallback, resetData);
             }
             drawBullets(bullets);
         EndDrawing();
     }
     
+    UnloadSound(gunshotSound);
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }
