@@ -16,4 +16,6 @@ void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet 
 Rectangle createButton(Vector2 position, Vector2 size, const char *text, Color color, Color textColor, int fontSize,
                       ButtonCallback callback, void *data);
 
+void beginGame(bool *gameStarted);
+
 #endif
