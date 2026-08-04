@@ -22,6 +22,11 @@ void resetGameCallback(void *data){
     resetGame(player, enemy, score, gameOver, bullets, particles);
 }
 
+void beginGameCallback(void *data){
+    bool *gameStarted = (bool *)data;
+    beginGame(gameStarted);
+}
+
 int main(void){
     srand(time(NULL));
     InitWindow(WIN_WIDTH, WIN_HEIGHT, "Hello Raylib");
@@ -59,6 +64,9 @@ int main(void){
             &particles
         };
 
+        bool gameStarted = false; //boolean for main menu
+
+
     while(!WindowShouldClose()){
         if(IsKeyPressed(KEY_Q)){
             CloseWindow();
@@ -69,31 +77,37 @@ int main(void){
             resetGame(&player, &enemy, &score, &gameOver, bullets, particles);
         }
 
-        if(!gameOver){
-            if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
-                playerShoot(&player, bullets);
-            }
-            updatePlayer(&player);
-            updateEnemy(&enemy, &player);
-            updateScore(&score);
-        }
+        
         if(getDistance(player.position.x, player.position.y, enemy.circle.position.x, enemy.circle.position.y) < player.radius + enemy.circle.radius){
             enemy.isActive = false;
             gameOver = true;
         }
-
-        updateBullets(bullets, &enemy, &score, particles);
-        updateParticles(particles);
 
         if(!enemy.isActive && !gameOver){
             respawnEnemy(&enemy, &player);
         }
 
         BeginDrawing();
-            ClearBackground(RAYWHITE);
-            DrawCircleV(player.position, player.radius, MAROON);
-            DrawCircleV(enemy.circle.position, enemy.circle.radius, DARKGREEN);
-            DrawText(TextFormat("Score: %d", score), 10, 10, 20, BLACK);
+            if(gameStarted){
+                updateBullets(bullets, &enemy, &score, particles);
+                updateParticles(particles);
+                if(!gameOver){
+                    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+                        playerShoot(&player, bullets);
+                    }
+                    updatePlayer(&player);
+                    updateEnemy(&enemy, &player);
+                    updateScore(&score);
+                }
+                ClearBackground(RAYWHITE);
+                DrawCircleV(player.position, player.radius, MAROON);
+                DrawCircleV(enemy.circle.position, enemy.circle.radius, DARKGREEN);
+                DrawText(TextFormat("Score: %d", score), 10, 10, 20, BLACK);
+            } else{
+                ClearBackground(RAYWHITE);
+                DrawText("Sphere Survivor", WIN_WIDTH/2 - MeasureText("Sphere Survivor", 40)/2, WIN_HEIGHT/2 - 20, 40, BLACK);
+                createButton((Vector2){WIN_WIDTH/2 - 50, WIN_HEIGHT/2 + 40}, (Vector2){100, 40}, "Start", LIGHTGRAY, BLACK, 20, beginGameCallback, &gameStarted);
+            }
             if(gameOver){
                 for(int i = 0; i < MAX_BULLETS; i++){
                     bullets[i] = (Bullet){{0}};
@@ -102,13 +116,13 @@ int main(void){
                     particles[i] = (Particle){{0}};
                 }
                 DrawText("Game Over!", WIN_WIDTH/2 - MeasureText("Game Over!", 40)/2, WIN_HEIGHT/2 - 20, 40, RED);
-                Rectangle resetButton = createButton((Vector2){WIN_HEIGHT/2 + 40, WIN_WIDTH/2 - 50}, (Vector2){100, 40}, 
+                Rectangle resetButton = createButton((Vector2){WIN_WIDTH/2 + 40, WIN_HEIGHT/2 - 50}, (Vector2){100, 40}, 
                 "Restart", LIGHTGRAY, BLACK, 20, resetGameCallback, resetData);
             }
             drawBullets(bullets);
         EndDrawing();
     }
-
+    
     CloseWindow();
     return 0;
 }

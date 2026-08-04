@@ -32,6 +32,10 @@ void resetGame(Circle *player, Enemy *enemy, int *score, bool *gameOver, Bullet 
     }
 }
 
+void beginGame(bool *gameStarted){
+    *gameStarted = true;
+}
+
 Rectangle createButton(Vector2 position, Vector2 size, const char *text, Color color, Color textColor, int fontSize,
                       ButtonCallback callback, void *data){
     Rectangle button = {position.x, position.y, size.x, size.y};
